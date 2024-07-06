@@ -1,0 +1,12 @@
+# jmeter自动化测试
+.jmeter: 
+  stage: test
+  tags: 
+    - jmeter
+  script:
+    - "jmeter -n -t $JMETER_PATH -l $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.jt1 -e -o $PWD/public -Jjemter.save.saveservice.output_format=csv"
+  after_script:
+    - ls $PWD/public/
+  artifacts: # 收集站点page页内容
+    paths:
+      - public

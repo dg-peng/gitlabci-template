@@ -1,0 +1,12 @@
+# sonarqube代码扫描
+variables: 
+  SONAR_QUBE_URL: http://192.168.10.71:9000 # sonarqube服务地址
+  # SONAR_QUBE_URL: http://sonarqube-sonarqube.cicd.svc:9000 # sonarqube服务地址
+
+.sonarqube:
+  stage: code_scan
+  tags:
+    - build
+  script:
+    - "sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dproject.settings=$SONAR_QUBE_PATH \
+      -Dsonar.branch.name=$CI_COMMIT_REF_NAME -Dsonar.host.url=$SONAR_QUBE_URL -Dsonar.login=$SONAR_QUBE_TOEKN"

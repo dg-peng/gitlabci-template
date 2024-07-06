@@ -1,0 +1,52 @@
+# 镜像上传与下载
+variables: # 全局变量
+  HARBOR_URL: harbor.local.com # harbor仓库地址
+  IMAGE_FULL_NAME: "$HARBOR_URL/$HARBOR_REPO/$IMAGE_NAME"
+
+.docker-upload-harbor:
+  stage: upload-harbor
+  image: harbor.local.com/cicd/docker:dind # 在构建镜像阶段使用docker:dind镜像操作
+  tags: # 在docker机器构建镜像
+    - docker
+  before_script:
+    - cat $DOCKERFILE_PATH 
+  script:
+    - docker build -f $DOCKERFILE_PATH -t $IMAGE_FULL_NAME .
+    - docker login $HARBOR_URL -u $HARBOR_USER -p $HARBOR_PASSWORD # 登录harbor
+    - docker push $IMAGE_FULL_NAME # 上传镜像
+    - docker rmi -f $IMAGE_FULL_NAME # 删除镜像
+
+.docker-download-harbor:
+  stage: download-harbor
+  image: harbor.local.com/cicd/docker:dind # 在构建镜像阶段使用docker:dind镜像操作
+  tags:
+    - docker
+  script:
+    - docker login $HARBOR_URL -u $HARBOR_USER -p $HARBOR_PASSWORD # 登录harbor
+    - docker pull $IMAGE_FULL_NAME # 下载镜像
+  after_script:
+    - docker images
+
+.container-upload-harbor:
+  stage: upload-harbor
+  image: harbor.local.com/cicd/gitlab-runner-agent:v1.0 # 在构建镜像阶段使用自定义镜像操作
+  tags: # 在k8s机器构建镜像
+    - k8s
+  before_script:
+    - cat $DOCKERFILE_PATH 
+  script:
+    - nerdctl build --buildkit-host tcp://buildkitd.cicd.svc:1234 -f $DOCKERFILE_PATH -t $IMAGE_FULL_NAME .
+    - nerdctl login $HARBOR_URL --insecure-registry -u $HARBOR_USER -p $HARBOR_PASSWORD # 登录harbor
+    - nerdctl push $IMAGE_FULL_NAME --insecure-registry # 上传镜像
+    - nerdctl rmi -f $IMAGE_FULL_NAME # 删除镜像
+
+.container-download-harbor:
+  stage: download-harbor
+  image: harbor.local.com/cicd/gitlab-runner-agent:v1.0 # 在构建镜像阶段使用自定义镜像操作
+  tags:
+    - k8s
+  script:
+    - nerdctl login --insecure-registry $HARBOR_URL -u $HARBOR_USER -p $HARBOR_PASSWORD # 登录harbor
+    - nerdctl pull $IMAGE_FULL_NAME --insecure-registry # 下载镜像
+  after_script:
+    - nerdctl images

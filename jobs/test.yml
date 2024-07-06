@@ -1,0 +1,12 @@
+# 单元测试
+.mvn_unit_test:
+  stage: build
+  tags:
+    - build
+  script:
+    - mvn test -Dmaven.repo.local=/home/gitlab-runner/cache/maven
+  after_script:
+    - ls target/surefire-reports/
+  artifacts:
+    reports:
+      junit: target/surefire-reports/TEST-*.xml

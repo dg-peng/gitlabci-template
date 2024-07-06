@@ -1,0 +1,101 @@
+include: # 引入模板库公共文件
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/build.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/test.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/sonarqube.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/artifactory.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/deploy.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/jmeter.yml'
+
+variables: # 全局变量
+  SONAR_QUBE_PATH: "$CI_PROJECT_DIR/cicd/sonar-project.properties" # sonarqube配置文件地址
+  # 制品上传
+  ARTIFACT_REPO: devops # Artifactory仓库名
+  ARTIFACT_USER: admin # Artifactory用户名
+  ARTIFACT_FILE_PATH: target/*.jar # 制品本地路径
+  ARTIFACT_URL_PATH: "$CI_PROJECT_NAME/$CI_COMMIT_BRANCH/$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.jar" # 制品仓库路径
+  # 服务部署
+  DEPLOY_PATH: "$CI_PROJECT_DIR/cicd/deployment-linux.sh" # 服务部署脚本路径
+  # 自动化测试
+  JMETER_PATH: "$CI_PROJECT_DIR/cicd/jmeter/demo.jmx" # 自动化测试脚本路径
+
+default:
+  cache: # 全局缓存配置
+    paths:
+      - target/
+
+stages:
+  - build
+  - code_scan
+  - product
+  - deploy
+  - test
+
+mvn: # 编译打包
+  stage: build
+  extends: .mvn-build
+  tags:
+    - java
+  
+unit_test: # 单元测试
+  stage: build
+  extends: .mvn_unit_test
+  tags:
+    - java
+
+code_scan: # SonarQube代码扫描
+  stage: code_scan
+  extends: .sonarqube
+  tags:
+    - java
+  
+product: # 上传到制品库
+  stage: product
+  extends: .upload-artifact
+  tags: 
+    - java
+
+deploy_to_prod: # 部署到生产环境
+  stage: deploy
+  extends: .deploy-linux
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  tags: 
+    - java
+  after_script:
+    - sleep 10
+    - ss -tunlp | grep 8888
+  environment: # 生产环境
+    name: production
+    url: http://prod.demo.com:8888
+
+deploy_to_test: # 部署到测试环境
+  stage: deploy
+  extends: .deploy-linux
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+  tags: 
+    - test
+  after_script:
+    - sleep 10
+    - ss -tunlp | grep 8888
+  environment: # 测试环境
+    name: test
+    url: http://test.demo.com:8888
+
+pages: # 自动化测试并收集测试报告
+  stage: test
+  extends: .jmeter
+  tags: 
+    - jmeter

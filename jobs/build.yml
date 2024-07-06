@@ -1,0 +1,14 @@
+# 打包编译
+.mvn-build:
+  stage: build
+  tags:
+    - build
+  script: 
+    - mvn clean package -DskipTests -Dmaven.repo.local=/home/gitlab-runner/cache/maven
+  after_script:
+    - ls target/
+  artifacts: 
+    paths: # 收集打包后的制品
+      - target/
+  cache:
+    policy: pull  # 不下载缓存

@@ -1,0 +1,107 @@
+include: # 引入模板库公共文件
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/build.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/test.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/sonarqube.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/harbor.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/deploy.yml'
+  - project: 'devops/gitlabci-template'
+    ref: master
+    file: 'jobs/jmeter.yml'
+
+variables: # 全局变量
+  SONAR_QUBE_PATH: "$CI_PROJECT_DIR/cicd/sonar-project.properties" # sonarqube配置文件地址
+  # 镜像上传
+  HARBOR_REPO: devops # harbor仓库名
+  HARBOR_USER: admin # harbor用户名
+  DOCKERFILE_PATH: cicd/Dockerfile # Dockerfile文件路径
+  IMAGE_NAME: "$CI_PROJECT_NAME:$CI_COMMIT_BRANCH-$CI_COMMIT_SHORT_SHA" # 镜像名称
+  # 服务部署
+  DEPLOY_PATH: "$CI_PROJECT_DIR/cicd/deployment-docker.sh" # 服务部署脚本路径
+  # 自动化测试
+  JMETER_PATH: "$CI_PROJECT_DIR/cicd/jmeter/demo.jmx" # 自动化测试脚本路径
+
+default:
+  cache: # 全局缓存配置
+    paths:
+      - target/
+
+stages:
+  - build
+  - code_scan
+  - product
+  - deploy
+  - test
+
+mvn: # 编译打包
+  stage: build
+  extends: .mvn-build
+  image: harbor.local.com/cicd/maven:v3.9.3 # 构建阶段使用指定的maven镜像
+  tags:
+    - docker
+  
+unit_test: # 单元测试
+  stage: build
+  extends: .mvn_unit_test
+  image: harbor.local.com/cicd/maven:v3.9.3 # 构建阶段使用指定的maven镜像
+  tags:
+    - docker
+
+code_scan: # SonarQube代码扫描
+  stage: code_scan
+  extends: .sonarqube
+  image: harbor.local.com/cicd/sonar-scanner-cli:10 # 代码扫描阶段使用sonar-scanner-cli镜像
+  before_script:
+    - ls target/
+  tags:
+    - docker
+  
+product: # 上传到harbor仓库
+  stage: product
+  extends: .docker-upload-harbor
+  tags:
+    - docker
+
+deploy_to_prod: # 部署到生产环境
+  stage: deploy
+  extends: .deploy-docker
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  tags: 
+    - docker
+  after_script:
+    - sleep 10
+    - docker ps | grep 8888
+  environment: # 生产环境
+    name: production
+    url: http://prod.demo.com:8888
+
+deploy_to_test: # 部署到测试环境
+  stage: deploy
+  extends: .deploy-docker
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+  tags: 
+    - docker
+  after_script:
+    - sleep 10
+    - docker ps | grep 8888
+  environment: # 测试环境
+    name: test
+    url: http://test.demo.com:8888
+
+pages: # 自动化测试并收集测试报告
+  stage: test
+  extends: .jmeter
+  image: harbor.local.com/cicd/jmeter:5.6.3 # 自动化阶段使用jmeter镜像
+  tags: 
+    - docker
