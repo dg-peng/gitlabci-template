@@ -47,14 +47,14 @@ mvn: # 编译打包
   extends: .mvn-build
   image: harbor.local.com/cicd/maven:v3.9.3 # 构建阶段使用指定的maven镜像
   tags:
-    - docker
+    - build
   
 unit_test: # 单元测试
   stage: build
   extends: .mvn_unit_test
-  image: harbor.local.com/cicd/maven:v3.9.3 # 构建阶段使用指定的maven镜像
+  image: harbor.local.com/cicd/maven:v3.9.3 # 单元测试阶段使用指定的maven镜像
   tags:
-    - docker
+    - build
 
 code_scan: # SonarQube代码扫描
   stage: code_scan
@@ -63,13 +63,13 @@ code_scan: # SonarQube代码扫描
   before_script:
     - ls target/
   tags:
-    - docker
+    - build
   
 product: # 上传到harbor仓库
   stage: product
   extends: .docker-upload-harbor
   tags:
-    - docker
+    - build
 
 deploy_to_prod: # 部署到生产环境
   stage: deploy
@@ -77,7 +77,7 @@ deploy_to_prod: # 部署到生产环境
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
   tags: 
-    - docker
+    - deployment
   after_script:
     - sleep 10
     - docker ps | grep 8888
@@ -91,7 +91,7 @@ deploy_to_test: # 部署到测试环境
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   tags: 
-    - docker
+    - build
   after_script:
     - sleep 10
     - docker ps | grep 8888
@@ -104,4 +104,4 @@ pages: # 自动化测试并收集测试报告
   extends: .jmeter
   image: harbor.local.com/cicd/jmeter:5.6.3 # 自动化阶段使用jmeter镜像
   tags: 
-    - docker
+    - build

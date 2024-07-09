@@ -18,6 +18,7 @@ include: # 引入模板库公共文件
     ref: master
     file: 'jobs/jmeter.yml'
 
+
 variables: # 全局变量
   SONAR_QUBE_PATH: "$CI_PROJECT_DIR/cicd/sonar-project.properties" # sonarqube配置文件地址
   # 制品上传
@@ -46,25 +47,25 @@ mvn: # 编译打包
   stage: build
   extends: .mvn-build
   tags:
-    - java
+    - build
   
 unit_test: # 单元测试
   stage: build
   extends: .mvn_unit_test
   tags:
-    - java
+    - build
 
 code_scan: # SonarQube代码扫描
   stage: code_scan
   extends: .sonarqube
   tags:
-    - java
+    - build
   
 product: # 上传到制品库
   stage: product
   extends: .upload-artifact
   tags: 
-    - java
+    - build
 
 deploy_to_prod: # 部署到生产环境
   stage: deploy
@@ -72,7 +73,7 @@ deploy_to_prod: # 部署到生产环境
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
   tags: 
-    - java
+    - deployment
   after_script:
     - sleep 10
     - ss -tunlp | grep 8888
@@ -86,7 +87,7 @@ deploy_to_test: # 部署到测试环境
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   tags: 
-    - test
+    - build
   after_script:
     - sleep 10
     - ss -tunlp | grep 8888
@@ -98,4 +99,4 @@ pages: # 自动化测试并收集测试报告
   stage: test
   extends: .jmeter
   tags: 
-    - jmeter
+    - test
