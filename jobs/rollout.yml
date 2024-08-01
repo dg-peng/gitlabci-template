@@ -1,0 +1,18 @@
+# 更新rollout资源镜像
+.update_rollout:
+  stage: update_rollout
+  tags:
+    - build
+  only:
+    - master
+  before_script:
+    - git remote set-url origin http://${CI_USER}:${CI_PASSWORD}@gitlab.local.com/devops/spring_boot_demo.git
+    - git config --global user.email "${CI_EMAIL}"
+    - git config --global user.name "${CI_USER}"
+  script:
+    - git checkout -B master
+    - sed -i "s|\(image:\s*\).*|\1${IMAGE_FULL_NAME}|" ${ROLLOUT_PATH}
+    - git commit -am '[gitlab ci] rollout update'
+    - git push origin ${CI_COMMIT_BRANCH}
+  after_script:
+    - cat ${ROLLOUT_PATH}

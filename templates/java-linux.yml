@@ -45,7 +45,7 @@ stages:
 
 mvn: # 编译打包
   stage: build
-  extends: .mvn-build
+  extends: .mvn_build
   tags:
     - build
   
@@ -63,13 +63,13 @@ code_scan: # SonarQube代码扫描
   
 product: # 上传到制品库
   stage: product
-  extends: .upload-artifact
+  extends: .upload_artifact
   tags: 
     - build
 
 deploy_to_prod: # 部署到生产环境
   stage: deploy
-  extends: .deploy-linux
+  extends: .deploy_linux
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
   tags: 
@@ -83,7 +83,7 @@ deploy_to_prod: # 部署到生产环境
 
 deploy_to_test: # 部署到测试环境
   stage: deploy
-  extends: .deploy-linux
+  extends: .deploy_linux
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   tags: 

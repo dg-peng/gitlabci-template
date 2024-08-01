@@ -44,7 +44,7 @@ stages:
 
 mvn: # 编译打包
   stage: build
-  extends: .mvn-build
+  extends: .mvn_build
   image: harbor.local.com/cicd/maven:v3.9.3 # 构建阶段使用指定的maven镜像
   tags:
     - k8s
@@ -67,13 +67,13 @@ code_scan: # SonarQube代码扫描
   
 product: # 上传到harbor仓库
   stage: product
-  extends: .container-upload-harbor
+  extends: .container_upload_harbor
   tags:
     - k8s
 
 deploy_to_prod: # 部署到生产环境
   stage: deploy
-  extends: .deploy-k8s
+  extends: .deploy_k8s
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
   tags: 
@@ -90,7 +90,7 @@ deploy_to_prod: # 部署到生产环境
 
 deploy_to_test: # 部署到测试环境
   stage: deploy
-  extends: .deploy-k8s
+  extends: .deploy_k8s
   rules:
     - if: '$CI_COMMIT_BRANCH == "test"'
   tags: 

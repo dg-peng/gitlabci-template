@@ -1,12 +1,12 @@
 # 服务部署
-.deploy-linux: # 部署到linux系统
+.deploy_linux: # 部署到linux系统
   stage: deploy
   tags:
     - deploy
   script:
     - sh -x $DEPLOY_PATH $ARTIFACT_USER $ARTIFACTORY_KEY /opt/$ARTIFACT_URL_PATH $ARTIFACTORY_PUBLIC_URL/$ARTIFACT_REPO/$ARTIFACT_URL_PATH
 
-.deploy-docker: # 部署到docker环境
+.deploy_docker: # 部署到docker环境
   stage: deploy
   image: harbor.local.com/cicd/docker:dind # 在部署阶段使用docker:dind镜像操作
   tags:
@@ -14,7 +14,7 @@
   script:
     - sh -x $DEPLOY_PATH $HARBOR_USER $HARBOR_PASSWORD $IMAGE_FULL_NAME $CI_PROJECT_NAME
 
-.deploy-k8s: # 部署到k8s环境
+.deploy_k8s: # 部署到k8s环境
   stage: deploy
   image: harbor.local.com/cicd/gitlab-runner-agent:v1.0 # 在部署阶段使用自定义镜像操作
   tags:

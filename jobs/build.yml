@@ -1,8 +1,10 @@
 # 打包编译
-.mvn-build:
+.mvn_build:
   stage: build
   tags:
     - build
+  # before_script:
+  #   - ls /home/gitlab-runner/cache/maven
   script: 
     - mvn clean package -DskipTests -Dmaven.repo.local=/home/gitlab-runner/cache/maven
   after_script:

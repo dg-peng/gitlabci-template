@@ -2,16 +2,16 @@
 variables: # 全局变量
   ARTIFACTORY_PUBLIC_URL: http://192.168.10.76:8081/artifactory # Artifactory地址
 
-.upload-artifact:
-  stage: upload-artifact
+.upload_artifact:
+  stage: upload_artifact
   tags:
     - build
   script:
     - echo "curl -u$ARTIFACT_USER:$ARTIFACTORY_KEY -T $ARTIFACT_FILE_PATH "$ARTIFACTORY_PUBLIC_URL/$ARTIFACT_REPO/$ARTIFACT_URL_PATH""
     - curl -u$ARTIFACT_USER:$ARTIFACTORY_KEY -T $ARTIFACT_FILE_PATH "$ARTIFACTORY_PUBLIC_URL/$ARTIFACT_REPO/$ARTIFACT_URL_PATH"
 
-.download-artifact:
-  stage: download-artifact
+.download_artifact:
+  stage: download_artifact
   tags:
     - build
   script:

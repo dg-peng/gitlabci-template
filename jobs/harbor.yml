@@ -3,8 +3,8 @@ variables: # 全局变量
   HARBOR_URL: harbor.local.com # harbor仓库地址
   IMAGE_FULL_NAME: "$HARBOR_URL/$HARBOR_REPO/$IMAGE_NAME"
 
-.docker-upload-harbor:
-  stage: upload-harbor
+.docker_upload_harbor:
+  stage: upload_harbor
   image: harbor.local.com/cicd/docker:dind # 在构建镜像阶段使用docker:dind镜像操作
   tags: # 在docker机器构建镜像
     - docker
@@ -16,7 +16,7 @@ variables: # 全局变量
     - docker push $IMAGE_FULL_NAME # 上传镜像
     - docker rmi -f $IMAGE_FULL_NAME # 删除镜像
 
-.docker-download-harbor:
+.docker_download_harbor:
   stage: download-harbor
   image: harbor.local.com/cicd/docker:dind # 在构建镜像阶段使用docker:dind镜像操作
   tags:
@@ -27,8 +27,8 @@ variables: # 全局变量
   after_script:
     - docker images
 
-.container-upload-harbor:
-  stage: upload-harbor
+.container_upload_harbor:
+  stage: upload_harbor
   image: harbor.local.com/cicd/gitlab-runner-agent:v1.0 # 在构建镜像阶段使用自定义镜像操作
   tags: # 在k8s机器构建镜像
     - k8s
@@ -40,7 +40,7 @@ variables: # 全局变量
     - nerdctl push $IMAGE_FULL_NAME --insecure-registry # 上传镜像
     - nerdctl rmi -f $IMAGE_FULL_NAME # 删除镜像
 
-.container-download-harbor:
+.container_download_harbor:
   stage: download-harbor
   image: harbor.local.com/cicd/gitlab-runner-agent:v1.0 # 在构建镜像阶段使用自定义镜像操作
   tags:

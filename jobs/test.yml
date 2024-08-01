@@ -3,6 +3,8 @@
   stage: build
   tags:
     - build
+  # before_script:
+  #   - ls /home/gitlab-runner/cache/maven
   script:
     - mvn test -Dmaven.repo.local=/home/gitlab-runner/cache/maven
   after_script:

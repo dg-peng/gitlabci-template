@@ -1,0 +1,24 @@
+# 更新kustomize
+variables: # 全局变量
+  KUSTOMIZE_OVERLAY: '' # kustomize环境目录
+
+.update_kustomize:
+  stage: update_kustomize
+  tags:
+    - build
+  only:
+    - master
+    - test
+  before_script:
+    - git remote set-url origin http://${CI_USER}:${CI_PASSWORD}@gitlab.local.com/devops/spring_boot_demo.git
+    - git config --global user.email "${CI_EMAIL}"
+    - git config --global user.name "${CI_USER}"
+    - if [ "$CI_COMMIT_BRANCH" == "master" ]; then KUSTOMIZE_OVERLAY="prod"; fi
+    - if [ "$CI_COMMIT_BRANCH" == "test" ]; then KUSTOMIZE_OVERLAY="test"; fi
+  script:
+    - git checkout -B ${CI_COMMIT_BRANCH}
+    - cd cicd/kustomize/overlays/${KUSTOMIZE_OVERLAY}
+    - kustomize edit set image $CONTAINER_NAME=$IMAGE_FULL_NAME
+    - kustomize build .
+    - git commit -am '[gitlab ci] kustomize update'
+    - git push origin ${CI_COMMIT_BRANCH}
